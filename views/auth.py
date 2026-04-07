@@ -2,13 +2,9 @@ import tkinter as tk
 from tkinter import messagebox
 import calculation.counterTime as counterTime
 
+from constants import *
+from calculation.authServer import check_credentials
 
-WINDOW_WIDTH = 420
-WINDOW_HEIGHT = 350
-VALID_LOGIN = "admin"
-VALID_PASSWORD = "12345"
-BG_COLOR = "#191919"
-TEXT_COLOR = "#f5f5f5"
 
 
 def show_status(status_label, message, color):
@@ -26,12 +22,6 @@ def validate_fields(login, password, status_label):
 
     return True
 
-
-def check_credentials(login, password):
-    if login == VALID_LOGIN and password == VALID_PASSWORD:
-        counterTime.start_counter()
-        return True
-    return False
 
 
 def handle_auth(login_entry, password_entry, status_label):
