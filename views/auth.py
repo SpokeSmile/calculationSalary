@@ -1,10 +1,9 @@
 import tkinter as tk
 from tkinter import messagebox
 
-from constants import *
 from calculation.authServer import check_credentials
+from constants import BG_COLOR, TEXT_COLOR, WINDOW_HEIGHT, WINDOW_WIDTH
 from views.main import create_main_window
-
 
 
 def show_status(status_label, message, color):
@@ -23,7 +22,6 @@ def validate_fields(login, password, status_label):
     return True
 
 
-
 def handle_auth(login_entry, password_entry, status_label, window):
     login = login_entry.get().strip()
     password = password_entry.get()
@@ -40,6 +38,7 @@ def handle_auth(login_entry, password_entry, status_label, window):
         return
 
     show_status(status_label, "Неверный логин или пароль.", "#b00020")
+
 
 def create_auth_window():
     window = tk.Tk()
@@ -79,7 +78,7 @@ def create_auth_window():
     )
     password_label.pack(fill="x")
 
-    password_entry = tk.Entry(window)
+    password_entry = tk.Entry(window, show="*")
     password_entry.pack(fill="x", pady=(6, 8), ipady=4)
 
     status_label = tk.Label(
