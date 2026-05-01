@@ -6,6 +6,7 @@ from calculation.counterTime import (
     get_elapsed_time,
     start_counter,
 )
+from calculation.authServer import add_user
 from calculation.reports import add_shift, get_salary_report_lines
 from calculation.salary import calculate_salary
 from constants import (
@@ -153,6 +154,14 @@ def create_main_window(user):
         )
         report_button.pack(ipady=6)
 
+        register_button = tk.Button(
+            window,
+            text="Добавить пользователя",
+            width=28,
+            command=lambda: show_registration_window(window),
+        )
+        register_button.pack(pady=(10, 0), ipady=6)
+
     return window
 
 
@@ -176,3 +185,71 @@ def show_report_window(parent):
     report_text.pack(padx=18, pady=(0, 18), fill=tk.BOTH, expand=True)
     report_text.insert("1.0", "\n".join(get_salary_report_lines()))
     report_text.config(state=tk.DISABLED)
+
+
+def show_registration_window(parent):
+    registration_window = tk.Toplevel(parent)
+    registration_window.title("Регистрация пользователя")
+    registration_window.geometry("380x300")
+    registration_window.resizable(False, False)
+    registration_window.configure(bg=BG_COLOR)
+
+    title_label = tk.Label(
+        registration_window,
+        text="Новый пользователь",
+        font=("Arial", 13, "bold"),
+        bg=BG_COLOR,
+        fg=TEXT_COLOR,
+    )
+    title_label.pack(pady=(18, 14))
+
+    login_label = tk.Label(
+        registration_window,
+        text="Логин",
+        bg=BG_COLOR,
+        fg=TEXT_COLOR,
+        anchor="w",
+    )
+    login_label.pack(fill="x", padx=32)
+
+    login_entry = tk.Entry(registration_window, font=("Arial", 11))
+    login_entry.pack(fill="x", padx=32, pady=(6, 12), ipady=4)
+    login_entry.focus()
+
+    password_label = tk.Label(
+        registration_window,
+        text="Пароль",
+        bg=BG_COLOR,
+        fg=TEXT_COLOR,
+        anchor="w",
+    )
+    password_label.pack(fill="x", padx=32)
+
+    password_entry = tk.Entry(registration_window, font=("Arial", 11), show="*")
+    password_entry.pack(fill="x", padx=32, pady=(6, 12), ipady=4)
+
+    status_label = tk.Label(
+        registration_window,
+        text="",
+        bg=BG_COLOR,
+        fg=TEXT_COLOR,
+    )
+    status_label.pack(fill="x", padx=32, pady=(0, 12))
+
+    def handle_registration():
+        success, message = add_user(login_entry.get(), password_entry.get())
+        status_label.config(text=message, fg="#18794e" if success else "#b00020")
+
+        if success:
+            login_entry.delete(0, tk.END)
+            password_entry.delete(0, tk.END)
+
+    register_button = tk.Button(
+        registration_window,
+        text="Добавить",
+        width=22,
+        command=handle_registration,
+    )
+    register_button.pack(ipady=6)
+
+    registration_window.bind("<Return>", lambda event: handle_registration())
