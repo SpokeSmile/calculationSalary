@@ -17,3 +17,13 @@ def add_shift(login, seconds, salary):
 
 def get_shifts():
     return [shift.copy() for shift in SHIFTS]
+
+
+def get_salary_report_lines():
+    if not SHIFTS:
+        return ["Отчётов пока нет."]
+
+    return [
+        f"{shift['login']} - {shift['salary']:.2f} руб."
+        for shift in SHIFTS
+    ]

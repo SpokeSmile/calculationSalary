@@ -6,7 +6,7 @@ from calculation.counterTime import (
     get_elapsed_time,
     start_counter,
 )
-from calculation.reports import add_shift
+from calculation.reports import add_shift, get_salary_report_lines
 from calculation.salary import calculate_salary
 from constants import (
     BG_COLOR,
@@ -135,4 +135,44 @@ def create_main_window(user):
     )
     finish_button.pack(side=tk.LEFT, ipady=6)
 
+    if user["role"] == "admin":
+        admin_title = tk.Label(
+            window,
+            text="Функции администратора",
+            font=("Arial", 13, "bold"),
+            bg=BG_COLOR,
+            fg=TEXT_COLOR,
+        )
+        admin_title.pack(pady=(34, 12))
+
+        report_button = tk.Button(
+            window,
+            text="Посмотреть отчётность",
+            width=28,
+            command=lambda: show_report_window(window),
+        )
+        report_button.pack(ipady=6)
+
     return window
+
+
+def show_report_window(parent):
+    report_window = tk.Toplevel(parent)
+    report_window.title("Отчётность по зарплате")
+    report_window.geometry("420x320")
+    report_window.resizable(False, False)
+    report_window.configure(bg=BG_COLOR)
+
+    title_label = tk.Label(
+        report_window,
+        text="Логин пользователя - зарплата",
+        font=("Arial", 13, "bold"),
+        bg=BG_COLOR,
+        fg=TEXT_COLOR,
+    )
+    title_label.pack(pady=(18, 12))
+
+    report_text = tk.Text(report_window, height=12, width=44, font=("Arial", 11))
+    report_text.pack(padx=18, pady=(0, 18), fill=tk.BOTH, expand=True)
+    report_text.insert("1.0", "\n".join(get_salary_report_lines()))
+    report_text.config(state=tk.DISABLED)
