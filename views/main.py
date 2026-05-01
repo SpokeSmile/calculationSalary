@@ -54,6 +54,14 @@ def create_main_window(user):
     )
     role_label.pack()
 
+    logout_button = tk.Button(
+        window,
+        text="Выйти",
+        width=16,
+        command=lambda: handle_logout(window),
+    )
+    logout_button.pack(pady=(14, 0), ipady=4)
+
     work_title = tk.Label(
         window,
         text="Учёт рабочего времени",
@@ -207,6 +215,14 @@ def show_report_window(parent):
 def handle_save_report():
     report_path = save_daily_report()
     messagebox.showinfo("Отчёт сохранён", f"Файл сохранён: {report_path}")
+
+
+def handle_logout(window):
+    window.destroy()
+
+    from views.auth import create_auth_window
+
+    create_auth_window().mainloop()
 
 
 def show_registration_window(parent):
