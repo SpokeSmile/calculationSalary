@@ -6,6 +6,7 @@ from calculation.counterTime import (
     get_elapsed_time,
     start_counter,
 )
+from calculation.reports import add_shift
 from calculation.salary import calculate_salary
 from constants import (
     BG_COLOR,
@@ -105,6 +106,7 @@ def create_main_window(user):
 
         elapsed_seconds = get_elapsed_time(timer_state["start_time"])
         salary = calculate_salary(elapsed_seconds, HOURLY_RATE)
+        add_shift(user["login"], elapsed_seconds, salary)
         timer_state["start_time"] = None
         timer_state["last_seconds"] = elapsed_seconds
         timer_state["last_salary"] = salary
