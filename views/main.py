@@ -1,14 +1,21 @@
 import tkinter as tk
+from tkinter import messagebox
 
-from constants import BG_COLOR, TEXT_COLOR, WINDOW_HEIGHT, WINDOW_WIDTH
+from calculation.counterTime import (
+    format_elapsed_time,
+    get_elapsed_time,
+    start_counter,
+)
+from constants import BG_COLOR, MAIN_WINDOW_HEIGHT, MAIN_WINDOW_WIDTH, TEXT_COLOR
 
 
 def create_main_window(user):
     window = tk.Tk()
     window.title("Расчёт зарплаты")
-    window.geometry(f"{WINDOW_WIDTH}x{WINDOW_HEIGHT}")
+    window.geometry(f"{MAIN_WINDOW_WIDTH}x{MAIN_WINDOW_HEIGHT}")
     window.resizable(False, False)
     window.configure(bg=BG_COLOR)
+    timer_state = {"start_time": None, "last_seconds": 0}
 
     title_label = tk.Label(
         window,
@@ -36,5 +43,74 @@ def create_main_window(user):
         fg=TEXT_COLOR,
     )
     role_label.pack()
+
+    work_title = tk.Label(
+        window,
+        text="Учёт рабочего времени",
+        font=("Arial", 13, "bold"),
+        bg=BG_COLOR,
+        fg=TEXT_COLOR,
+    )
+    work_title.pack(pady=(34, 12))
+
+    timer_label = tk.Label(
+        window,
+        text="Смена не начата",
+        font=("Arial", 12),
+        bg=BG_COLOR,
+        fg=TEXT_COLOR,
+    )
+    timer_label.pack(pady=(0, 12))
+
+    result_label = tk.Label(
+        window,
+        text="Отработанное время: 00:00:00",
+        font=("Arial", 11),
+        bg=BG_COLOR,
+        fg=TEXT_COLOR,
+    )
+    result_label.pack(pady=(0, 14))
+
+    buttons_frame = tk.Frame(window, bg=BG_COLOR)
+    buttons_frame.pack()
+
+    def handle_start_work():
+        timer_state["start_time"] = start_counter()
+        timer_label.config(text="Смена идёт")
+        result_label.config(text="Отработанное время: 00:00:00")
+        start_button.config(state=tk.DISABLED)
+        finish_button.config(state=tk.NORMAL)
+
+    def handle_finish_work():
+        if timer_state["start_time"] is None:
+            messagebox.showwarning("Внимание", "Сначала начните смену.")
+            return
+
+        elapsed_seconds = get_elapsed_time(timer_state["start_time"])
+        timer_state["start_time"] = None
+        timer_state["last_seconds"] = elapsed_seconds
+        timer_label.config(text="Смена завершена")
+        result_label.config(
+            text=f"Отработанное время: {format_elapsed_time(elapsed_seconds)}"
+        )
+        start_button.config(state=tk.NORMAL)
+        finish_button.config(state=tk.DISABLED)
+
+    start_button = tk.Button(
+        buttons_frame,
+        text="Начать работу",
+        width=18,
+        command=handle_start_work,
+    )
+    start_button.pack(side=tk.LEFT, padx=(0, 12), ipady=6)
+
+    finish_button = tk.Button(
+        buttons_frame,
+        text="Завершить работу",
+        width=18,
+        state=tk.DISABLED,
+        command=handle_finish_work,
+    )
+    finish_button.pack(side=tk.LEFT, ipady=6)
 
     return window
