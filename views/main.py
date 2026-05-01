@@ -1,12 +1,13 @@
 import tkinter as tk
 from tkinter import messagebox
 
+from calculation.analytics import get_chart_data
+from calculation.authServer import add_user
 from calculation.counterTime import (
     format_elapsed_time,
     get_elapsed_time,
     start_counter,
 )
-from calculation.authServer import add_user
 from calculation.reports import add_shift, get_salary_report_lines
 from calculation.salary import calculate_salary
 from constants import (
@@ -162,6 +163,14 @@ def create_main_window(user):
         )
         register_button.pack(pady=(10, 0), ipady=6)
 
+        chart_button = tk.Button(
+            window,
+            text="Показать график зарплат",
+            width=28,
+            command=lambda: show_chart_window(window),
+        )
+        chart_button.pack(pady=(10, 0), ipady=6)
+
     return window
 
 
@@ -253,3 +262,75 @@ def show_registration_window(parent):
     register_button.pack(ipady=6)
 
     registration_window.bind("<Return>", lambda event: handle_registration())
+
+
+def show_chart_window(parent):
+    chart_window = tk.Toplevel(parent)
+    chart_window.title("График зарплат")
+    chart_window.geometry("560x380")
+    chart_window.resizable(False, False)
+    chart_window.configure(bg=BG_COLOR)
+
+    title_label = tk.Label(
+        chart_window,
+        text="Аналитика зарплат по пользователям",
+        font=("Arial", 13, "bold"),
+        bg=BG_COLOR,
+        fg=TEXT_COLOR,
+    )
+    title_label.pack(pady=(16, 10))
+
+    canvas = tk.Canvas(chart_window, width=520, height=300, bg="white")
+    canvas.pack(padx=20, pady=(0, 20))
+    draw_salary_chart(canvas, get_chart_data())
+
+
+def draw_salary_chart(canvas, chart_data):
+    canvas.delete("all")
+
+    if not chart_data:
+        canvas.create_text(
+            260,
+            150,
+            text="Нет данных для графика",
+            fill="#555555",
+            font=("Arial", 12),
+        )
+        return
+
+    left = 48
+    right = 500
+    top = 28
+    bottom = 250
+    max_salary = max(salary for _, salary in chart_data)
+    if max_salary <= 0:
+        max_salary = 1
+    column_area = right - left
+    column_width = min(70, column_area / len(chart_data) * 0.55)
+    step = column_area / len(chart_data)
+
+    canvas.create_line(left, bottom, right, bottom, fill="#333333", width=2)
+    canvas.create_line(left, top, left, bottom, fill="#333333", width=2)
+
+    for index, (login, salary) in enumerate(chart_data):
+        center_x = left + step * index + step / 2
+        bar_height = (salary / max_salary) * (bottom - top)
+        x1 = center_x - column_width / 2
+        x2 = center_x + column_width / 2
+        y1 = bottom - bar_height
+
+        canvas.create_rectangle(x1, y1, x2, bottom, fill="#18794e", outline="")
+        canvas.create_text(
+            center_x,
+            y1 - 10,
+            text=f"{salary:.2f}",
+            fill="#222222",
+            font=("Arial", 10),
+        )
+        canvas.create_text(
+            center_x,
+            bottom + 18,
+            text=login[:12],
+            fill="#222222",
+            font=("Arial", 10),
+        )
