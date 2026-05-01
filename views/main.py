@@ -6,7 +6,14 @@ from calculation.counterTime import (
     get_elapsed_time,
     start_counter,
 )
-from constants import BG_COLOR, MAIN_WINDOW_HEIGHT, MAIN_WINDOW_WIDTH, TEXT_COLOR
+from calculation.salary import calculate_salary
+from constants import (
+    BG_COLOR,
+    HOURLY_RATE,
+    MAIN_WINDOW_HEIGHT,
+    MAIN_WINDOW_WIDTH,
+    TEXT_COLOR,
+)
 
 
 def create_main_window(user):
@@ -15,7 +22,7 @@ def create_main_window(user):
     window.geometry(f"{MAIN_WINDOW_WIDTH}x{MAIN_WINDOW_HEIGHT}")
     window.resizable(False, False)
     window.configure(bg=BG_COLOR)
-    timer_state = {"start_time": None, "last_seconds": 0}
+    timer_state = {"start_time": None, "last_seconds": 0, "last_salary": 0}
 
     title_label = tk.Label(
         window,
@@ -71,6 +78,15 @@ def create_main_window(user):
     )
     result_label.pack(pady=(0, 14))
 
+    salary_label = tk.Label(
+        window,
+        text="Зарплата за смену: 0.00 руб.",
+        font=("Arial", 11),
+        bg=BG_COLOR,
+        fg=TEXT_COLOR,
+    )
+    salary_label.pack(pady=(0, 14))
+
     buttons_frame = tk.Frame(window, bg=BG_COLOR)
     buttons_frame.pack()
 
@@ -78,6 +94,7 @@ def create_main_window(user):
         timer_state["start_time"] = start_counter()
         timer_label.config(text="Смена идёт")
         result_label.config(text="Отработанное время: 00:00:00")
+        salary_label.config(text="Зарплата за смену: 0.00 руб.")
         start_button.config(state=tk.DISABLED)
         finish_button.config(state=tk.NORMAL)
 
@@ -87,12 +104,15 @@ def create_main_window(user):
             return
 
         elapsed_seconds = get_elapsed_time(timer_state["start_time"])
+        salary = calculate_salary(elapsed_seconds, HOURLY_RATE)
         timer_state["start_time"] = None
         timer_state["last_seconds"] = elapsed_seconds
+        timer_state["last_salary"] = salary
         timer_label.config(text="Смена завершена")
         result_label.config(
             text=f"Отработанное время: {format_elapsed_time(elapsed_seconds)}"
         )
+        salary_label.config(text=f"Зарплата за смену: {salary:.2f} руб.")
         start_button.config(state=tk.NORMAL)
         finish_button.config(state=tk.DISABLED)
 

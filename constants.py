@@ -4,6 +4,7 @@ MAIN_WINDOW_WIDTH = 720
 MAIN_WINDOW_HEIGHT = 560
 BG_COLOR = "#191919"
 TEXT_COLOR = "#f5f5f5"
+HOURLY_RATE = 300
 
 USERS = [
     {"login": "admin", "password": "12345", "role": "admin"},
