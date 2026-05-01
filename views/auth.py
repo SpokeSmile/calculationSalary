@@ -1,9 +1,9 @@
 import tkinter as tk
 from tkinter import messagebox
-import calculation.counterTime as counterTime
 
 from constants import *
 from calculation.authServer import check_credentials
+from views.main import create_main_window
 
 
 
@@ -24,16 +24,19 @@ def validate_fields(login, password, status_label):
 
 
 
-def handle_auth(login_entry, password_entry, status_label):
+def handle_auth(login_entry, password_entry, status_label, window):
     login = login_entry.get().strip()
     password = password_entry.get()
 
     if not validate_fields(login, password, status_label):
         return
 
-    if check_credentials(login, password):
+    user = check_credentials(login, password)
+    if user:
         show_status(status_label, "Авторизация выполнена успешно.", "#18794e")
         messagebox.showinfo("Успех", "Добро пожаловать в систему.")
+        window.destroy()
+        create_main_window(user).mainloop()
         return
 
     show_status(status_label, "Неверный логин или пароль.", "#b00020")
@@ -92,13 +95,13 @@ def create_auth_window():
         text="Войти",
         activebackground="#161616",
         activeforeground="white",
-        command=lambda: handle_auth(login_entry, password_entry, status_label),
+        command=lambda: handle_auth(login_entry, password_entry, status_label, window),
     )
     login_button.pack(fill="x", ipady=8)
 
     window.bind(
         "<Return>",
-        lambda event: handle_auth(login_entry, password_entry, status_label),
+        lambda event: handle_auth(login_entry, password_entry, status_label, window),
     )
 
     return window
