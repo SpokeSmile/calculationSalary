@@ -8,7 +8,7 @@ from calculation.counterTime import (
     get_elapsed_time,
     start_counter,
 )
-from calculation.reports import add_shift, get_salary_report_lines
+from calculation.reports import add_shift, get_salary_report_lines, save_daily_report
 from calculation.salary import calculate_salary
 from constants import (
     BG_COLOR,
@@ -171,6 +171,14 @@ def create_main_window(user):
         )
         chart_button.pack(pady=(10, 0), ipady=6)
 
+        save_button = tk.Button(
+            window,
+            text="Сохранить отчёт за день",
+            width=28,
+            command=handle_save_report,
+        )
+        save_button.pack(pady=(10, 0), ipady=6)
+
     return window
 
 
@@ -194,6 +202,11 @@ def show_report_window(parent):
     report_text.pack(padx=18, pady=(0, 18), fill=tk.BOTH, expand=True)
     report_text.insert("1.0", "\n".join(get_salary_report_lines()))
     report_text.config(state=tk.DISABLED)
+
+
+def handle_save_report():
+    report_path = save_daily_report()
+    messagebox.showinfo("Отчёт сохранён", f"Файл сохранён: {report_path}")
 
 
 def show_registration_window(parent):
