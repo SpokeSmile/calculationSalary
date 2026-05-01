@@ -1,10 +1,8 @@
-from constants import *
-import calculation.counterTime as counterTime
+from constants import USERS
 
 def check_credentials(login, password):
     for user in USERS:
         if login == user["login"] and password == user["password"]:
-            counterTime.start_counter()
-            return True
+            return user.copy()
 
-    return False
+    return None
